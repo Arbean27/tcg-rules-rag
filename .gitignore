@@ -1,0 +1,3 @@
+data/raw/**/*.pdf
+data/processed/
+__pycache__/
