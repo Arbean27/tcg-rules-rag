@@ -3,7 +3,7 @@ import re
 import time
 
 import ollama
-from retrieve import DenseRetriever
+from retrieve import DenseRetriever, HybridRetriever
 
 LLM_MODEL = "llama3.1:8b"
 TOP_K = 5
@@ -109,13 +109,20 @@ def main():
                         help="baseline: ask the LLM without any rule excerpts")
     parser.add_argument("--no-idk", action="store_true",
                         help="baseline only: remove the 'I don't know' instruction")
+    parser.add_argument("--design", choices=["dense", "hybrid"], default="dense",
+                        help="which retriever to use (not used with --no-retrieval)")
     args = parser.parse_args()  # "--no-retrieval" becomes args.no_retrieval, "--no-idk" args.no_idk
 
     # --no-idk only has a meaning for the baseline, so refuse it with retrieval instead of ignoring it
     if args.no_idk and not args.no_retrieval:
         parser.error("--no-idk only works together with --no-retrieval")
 
-    retriever = None if args.no_retrieval else DenseRetriever()
+    if args.no_retrieval:
+        retriever = None
+    elif args.design == "dense":
+        retriever = DenseRetriever()
+    else:
+        retriever = HybridRetriever()
     result = answer_question(args.question, retriever, allow_idk=not args.no_idk)
 
     print(f"Design: {result['design']}")
@@ -127,7 +134,7 @@ def main():
         for source in result["sources"]:
             mark = "*" if source["rank"] in result["cited"] else " "
             print(f"  {mark} [{source['rank']}] {source['game']} - {source['document']}, "
-                  f"page {source['page']}  (score {source['score']:.3f})")
+                  f"page {source['page']}  (score {source['score']:.4f})")
 
     print(f"\nTime: retrieval {result['retrieval_seconds']:.2f}s"
           f" + generation {result['generation_seconds']:.2f}s"

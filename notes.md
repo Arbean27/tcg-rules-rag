@@ -136,3 +136,37 @@ Observations:
   Riftbound scores with points. It isn't a real mix-up question. Real
   mix-up questions should use ideas all three games share (winning,
   drawing from an empty deck).
+
+## Step 4: Answering (src/answer.py)
+- Llama 3.1 8B via Ollama; temperature 0, seed 42, context 4096 tokens
+- RAG prompt: answer ONLY from the numbered excerpts, cite like [2], use only
+  excerpts from the game asked about, otherwise reply exactly "I don't know."
+- Baseline prompt: answer from own knowledge, "I don't know." if unsure.
+  Both prompts allow "I don't know", so the comparison is fair.
+- First call after starting Ollama took ~26 s (model loading); later calls
+  under 1 s. The evaluation needs a warm-up question that isn't timed.
+
+First test: RAG 3/4 correct with citations; baseline 0/4 (all "I don't know")
+- DON!! deck: RAG said "I don't know" because search missed page 12. An
+  honest failure caused by search, not the AI.
+- Azuki hand size: RAG correct, not fooled by the IKZ "maximum of 10".
+- Riftbound runes: RAG cited page 38 (rule 315.3.b.1), a second correct
+  location besides page 89. Test questions need multiple allowed sources.
+- Points: cited [1] (correct) and [3] (probably doesn't contain it).
+
+Grading rules:
+- Correctness: 1 = core answer right; 0.5 = partly right or missing an
+  important condition; 0 = wrong, or "I don't know" on an answerable question
+- Evidence supported = at least one cited excerpt contains the answer
+- Unanswerable questions: correct if the answer is "I don't know"
+- hit@5 = any of the question's source pages appears in the top 5
+
+  ## Experiment: baseline without the "I don't know" instruction (--no-idk)
+- DON!! deck: "60 cards" (wrong, real answer 10)
+- Azuki hand size: said it doesn't recognize Azuki (honest)
+- Riftbound runes: "2" (correct, but likely a guess: Riftbound is newer
+  than Llama 3.1's training data)
+- Points to win: "Typically, 20 points" (wrong, real answer 8)
+Takeaway: without the instruction the model invents confident wrong
+numbers; a correct answer without a source can't be trusted either.
+Decision: include baseline-no-idk as a 4th condition in the evaluation.
