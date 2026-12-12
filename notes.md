@@ -57,3 +57,41 @@ Observations / limitations:
 - Azuki's rules have no version number, so the download date is recorded.
 - All three rules documents are updated often; results apply to the
   versions above.
+
+## Step 2: Chunking (src/chunk.py)
+Settings:
+- 150 words per chunk, 30 words of overlap: each new chunk starts 120 words
+  after the previous one, so a rule cut at a boundary still appears whole
+  in at least one chunk
+- Chunks never cross page boundaries, so every chunk has one exact page
+  for citations
+- The last chunk on a page stops at the end of the page (no tiny leftover
+  chunks)
+- Each chunk stores two texts:
+  - text: what the AI reads when answering
+  - search_text: "<game> <document>: <text>", what search compares against.
+    Many rules never name their game, so adding the name helps search
+    pick the right one.
+
+Results:
+| Game | Chunks |
+|---|---|
+| One Piece Card Game | 93 |
+| Riftbound | 563 |
+| Azuki TCG | 47 |
+| **Total** | **703** |
+
+- Riftbound has about 80% of all chunks (563 of 703), so search sees far
+  more Riftbound candidates than anything else.
+
+Experiment ideas for later:
+- Chunk size 100 vs 250: smaller is more focused but may cut rules apart;
+  larger gives more context but more unrelated text
+- Game-name header in search_text on vs off: effect on mix-up questions
+
+## Step 3a: Embeddings (src/build_index.py)
+- Model: BAAI/bge-small-en-v1.5 (384 numbers per chunk), normalized to length 1
+- Embedded search_text for all 703 chunks in about 20 seconds on CPU
+- Saved embeddings.npy (shape 703 x 384) and index_info.json
+- Note: similarity scores bunch up in a high range (an unrelated sentence
+  still scored 0.60 in testing), so ranking matters, not a fixed cutoff
