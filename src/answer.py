@@ -7,7 +7,10 @@ from retrieve import DenseRetriever, HybridRetriever
 
 LLM_MODEL = "llama3.1:8b"
 TOP_K = 5
-LLM_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 4096}
+LLM_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 4096, "num_predict": 300}
+
+# Give up on a single answer after 2 minutes instead of waiting forever
+client = ollama.Client(timeout=120)
 
 RAG_SYSTEM_PROMPT = (
     "You answer questions about trading card game rules using ONLY the numbered excerpts provided. "
@@ -52,7 +55,7 @@ def build_baseline_messages(question, allow_idk=True):
 
 def ask_llm(messages):
     start = time.perf_counter()
-    response = ollama.chat(model=LLM_MODEL, messages=messages, options=LLM_OPTIONS)
+    response = client.chat(model=LLM_MODEL, messages=messages, options=LLM_OPTIONS)
     seconds = time.perf_counter() - start
     return response["message"]["content"].strip(),seconds
 
