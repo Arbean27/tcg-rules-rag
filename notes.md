@@ -227,4 +227,39 @@ from longer words, so "cards" -> "card") to see if BM25 finds page 12.
 - BM25 uses exact word matching without stemming, so card/cards don't
   match. Stemming was considered and skipped for time; it could improve
   keyword retrieval.
-  
+
+
+## Step 6: Evaluation (src/evaluate.py)
+How it works:
+- Runs every question in data/questions.csv through 4 conditions:
+  baseline, baseline-no-idk, dense (Design A), hybrid (Design B)
+- Builds the retrievers once (HybridRetriever reuses its DenseRetriever)
+  and sends one untimed warm-up question so model loading isn't counted
+- Scores automatically: hit@5 (a retrieved chunk is from the question's
+  game AND one of its source pages), wrong_game_chunks (top-5 chunks from
+  another game), said_idk (answer starts with "I don't know"), timings
+- Leaves correctness (1 / 0.5 / 0) and evidence_supported (yes/no) empty
+  for manual grading
+- Saves to results/results.csv; finished rows are saved even if the run
+  crashes or is stopped, and a failed answer is skipped and listed
+- Answers capped at 300 tokens (num_predict) and 120 s each, after one
+  answer ran away and froze the first test run
+
+Test run (first 3 questions x 4 conditions = 12 rows), 2026-12-13:
+1. The freeze was a runaway answer. Hybrid, question 3 (DON!! for costs
+   and power) produced a very long answer that stopped mid-word
+   ("...for each DON") at the 300-token cap, even though the prompt asks
+   for 1-3 sentences. The answer itself was correct. Example of the model
+   not following length instructions.
+2. Even the cautious baseline invented an answer. Question 1: "You start
+   with 8 Life cards" (wrong; it depends on the Leader's Life value, which
+   both RAG designs answered correctly). The "I don't know" instruction
+   doesn't fully stop made-up answers.
+3. RAG answers can be correct but incomplete. "What does my Leader do?":
+   both designs only said the Leader can attack (1 of 4 points in the
+   reference answer), even though search found the right pages
+   (hit@5 = 1). Search succeeded but the answer was partial, which the
+   hit@5 vs correctness comparison will show.
+
+   - 2026-12-13: test questions finalized (36) and verified; evaluation
+  script working (12-row test run)
