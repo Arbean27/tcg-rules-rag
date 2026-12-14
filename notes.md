@@ -170,3 +170,61 @@ Grading rules:
 Takeaway: without the instruction the model invents confident wrong
 numbers; a correct answer without a source can't be trusted either.
 Decision: include baseline-no-idk as a 4th condition in the evaluation.
+
+
+## Step 5: Design B, hybrid search (src/retrieve.py)
+How it works:
+- BM25 keyword search (rank-bm25, BM25Okapi) over the same search_text as
+  Design A, tokenized as lowercase letters/numbers
+  ("DON!! deck" -> ["don", "deck"])
+- BM25 scores a chunk by the question words it contains: rare words count
+  more (IDF), repeats help with diminishing returns, long chunks get a
+  small penalty. It only matches exact words ("card" and "cards" differ).
+- Combined with dense search by Reciprocal Rank Fusion (RRF):
+  score = 1/(60 + dense rank) + 1/(60 + BM25 rank).
+  Ranks are combined instead of raw scores because the two use different
+  scales (dense ~0.6-0.9, BM25 0 to 20+). A chunk ranked well by both
+  methods beats one only a single method likes.
+- DenseRetriever.all_scores() added so hybrid can rank every chunk;
+  HybridRetriever reuses DenseRetriever instead of copying it
+- Ties in ranking use a stable sort, so results are reproducible
+- Both retrieve.py and answer.py take --design dense|hybrid
+
+First test vs Design A (4 questions): same hit@5 (3 of 4), not better
+| Question | Answer rank, A (dense) | Answer rank, B (hybrid) |
+|---|---|---|
+| DON!! deck size (p12) | not in top 5 | not in top 5 |
+| Azuki hand size (p23) | #1 | #1 |
+| Riftbound runes (p89, p38) | #1 | #1 |
+| Points to win (p32, rule 194.3) | #1 | #4 |
+
+Observations:
+- DON!! deck: still missed. The rule says "a 10-card DON!! deck"; the
+  question says "cards" (a different word to BM25) and has no "10", and
+  "don"/"deck" appear in many One Piece chunks, so they carry little
+  weight. Hard for both designs: the question's wording doesn't overlap
+  with the rule's wording.
+- Points to win: BM25 favored chunks that repeat "points"/"win"
+  (page 90 Burn Out; page 113, 2v2 mode with Victory Score 11), pushing
+  the answer chunk from #1 to #4.
+- Even so, the hybrid RAG answer was "8 points [4]": correct, citing only
+  the right chunk, and ignoring the 2v2 distractor. Design A's answer
+  cited [1][3], where [3] didn't contain the answer. B ranked the answer
+  lower but gave a more precise citation.
+- With 5 excerpts, whether the answer is in the top 5 mattered more than
+  its exact rank, which supports hit@5 as the search metric.
+- Keyword search helps when a question uses the rules' exact terms
+  ("Victory Score", "IKZ", "Channel Phase"), not everyday phrasing. The
+  test set should mix player-style and rule-term questions so the
+  comparison is fair to both designs.
+
+Optional experiment: simple stemming in tokenize (drop a trailing "s"
+from longer words, so "cards" -> "card") to see if BM25 finds page 12.
+
+- 2026-12-12: step 5 done; hybrid search (BM25 + dense, RRF) working,
+  same hit@5 as dense on the first 4 questions
+
+- BM25 uses exact word matching without stemming, so card/cards don't
+  match. Stemming was considered and skipped for time; it could improve
+  keyword retrieval.
+  
