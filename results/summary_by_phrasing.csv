@@ -1,0 +1,5 @@
+condition,rules,player
+baseline,0.033,0.133
+baseline-no-idk,0.200,0.200
+dense,0.633,0.600
+hybrid,0.667,0.667

@@ -1,0 +1,5 @@
+condition,standard,mixup
+baseline,0.111,0.042
+baseline-no-idk,0.222,0.167
+dense,0.694,0.500
+hybrid,0.750,0.542

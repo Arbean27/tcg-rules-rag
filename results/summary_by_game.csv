@@ -1,0 +1,5 @@
+condition,One Piece Card Game,Riftbound,Azuki TCG
+baseline,0.200,0.000,0.050
+baseline-no-idk,0.250,0.150,0.200
+dense,0.550,0.650,0.650
+hybrid,0.650,0.600,0.750

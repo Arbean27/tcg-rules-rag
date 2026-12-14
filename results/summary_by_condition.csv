@@ -1,0 +1,5 @@
+condition,correctness,hit_at_5,evidence_supported,declined_answerable,unanswerable_handled,wrong_game_per_mixup,wrong_game_per_unanswerable,retrieval_s,generation_s,total_s
+baseline,0.083,-,-,0.600,1.000,-,-,-,0.247,0.247
+baseline-no-idk,0.200,-,-,0.033,0.333,-,-,-,0.575,0.575
+dense,0.617,0.900,0.931,0.067,0.833,0.000,0.833,0.015,1.554,1.569
+hybrid,0.667,0.933,0.897,0.067,0.833,0.083,1.333,0.018,1.418,1.436
