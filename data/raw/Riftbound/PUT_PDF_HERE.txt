@@ -1,0 +1,8 @@
+Put the Riftbound Core Rules PDF in this folder, named exactly:
+    RiftboundCoreRulesRUP5_En_EN.pdf
+
+Download: the Core Rules PDF on https://playriftbound.com/en-us/rules-hub/
+Version used in this project: RUP5 (last updated 2026-10-09)
+
+The PDF is not in the repository because it is copyrighted.
+See Setup step 5 in README.md.

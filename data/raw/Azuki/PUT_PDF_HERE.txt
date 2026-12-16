@@ -1,0 +1,8 @@
+Put the Azuki TCG Game Rules PDF in this folder, named exactly:
+    game-rules.pdf
+
+Download: https://tcg.azuki.com/api/how-to-play/game/pdf
+Version used in this project: no version number; downloaded 2026-12-11 (pages 1-23 used)
+
+The PDF is not in the repository because it is copyrighted.
+See Setup step 5 in README.md.

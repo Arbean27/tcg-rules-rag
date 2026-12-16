@@ -1,0 +1,8 @@
+Put the One Piece Card Game Comprehensive Rules PDF in this folder, named exactly:
+    rule_comprehensive.pdf
+
+Download: https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf
+Version used in this project: v1.2.1 (2026-08-28)
+
+The PDF is not in the repository because it is copyrighted.
+See Setup step 5 in README.md.
