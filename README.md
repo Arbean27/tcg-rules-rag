@@ -350,6 +350,20 @@ Press Enter on an empty line to quit.
 - hit@5 is measured by page. A hit can count even when the retrieved chunk is a different part of the right page.
 - The LLM sometimes misreads a correct excerpt. "Evidence supported" means the right excerpt was cited, not that it was read correctly.
 
+## Contributions
+
+This is a solo project. I designed and ran everything: the corpus and test questions, both RAG designs (A: dense, B: hybrid), both baselines, every experiment and the grading. The course allows AI assistance as long as we learn the code, and I used Claude, an AI assistant, for code skeletons, hints and code reviews. Who did what, part by part:
+
+| Part | Contribution |
+|---|---|
+| Setup and data | I set up the environment, Ollama and this repository, and collected and versioned the three rulebooks. |
+| `load_pdfs.py`, `chunk.py`, `build_index.py`, `retrieve.py`, `answer.py` | Written by me from skeletons and hints, fixing the bugs found in code reviews. Claude later added the answer-length cap and timeout to `answer.py`. |
+| `evaluate.py` | Claude implemented the version used for the results, building on my earlier attempt. I ran it; a freeze during my first full run led to the answer-length cap and timeout. |
+| `summary.py` | I filled in a Claude skeleton and added tolerant parsing of hand-typed grades and a legend above the plot. |
+| `data/questions.csv` | I drafted the questions, Claude filled gaps, and I checked every answer and source page against the rulebooks. |
+| Grading (`results/results_grading.xlsx`, `results/results_graded.csv`) | I graded all 144 answers. Claude built the spreadsheet with rule-based suggestions and ran a consistency check; I made every final decision. |
+| README | Claude drafted it. I tested it with a fresh clone on a second laptop and chose the beginner-friendly fixes. |
+
 ## Author
 
 Arbean27. CECS 456, Fall 2026 (solo project).
